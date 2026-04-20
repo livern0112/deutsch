@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeutschStudio｜德文學習工作室</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --glass:rgba(255,255,255,0.07);
+  --glass-border:rgba(255,255,255,0.13);
+  --glass-hover:rgba(255,255,255,0.12);
+  --accent1:#7c9fe6;
+  --accent2:#a78bfa;
+  --accent3:#60a5fa;
+  --accent4:#34d399;
+  --text:rgba(255,255,255,0.92);
+  --text-muted:rgba(255,255,255,0.5);
+  --blur:blur(22px);
+  --radius:16px;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(135deg,#080d1a 0%,#0f1535 40%,#150d2e 70%,#091525 100%);
+  color:var(--text);
+  overflow:hidden;
+}
+
+/* ── Stars ── */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite alternate}
+@keyframes twinkle{0%{opacity:.1}100%{opacity:.7}}
+
+/* ── Background image ── */
+#bg-layer{
+  position:fixed;inset:0;z-index:1;
+  background-size:cover;background-position:center;
+  opacity:.2;pointer-events:none;transition:opacity .4s;
+}
+
+/* ── Glass utility ── */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border-radius:var(--radius);
+}
+
+/* ══════════════════════════════
+   FIXED WIDGETS
+══════════════════════════════ */
+#clock-widget{
+  position:fixed;top:14px;left:16px;z-index:200;
+  padding:10px 18px;min-width:140px;
+}
+#clock-time{font-size:1.55rem;font-weight:300;letter-spacing:3px;color:var(--accent3)}
+#clock-date{font-size:.68rem;color:var(--text-muted);margin-top:2px;letter-spacing:.5px}
+
+#pom-widget{
+  position:fixed;top:14px;right:16px;z-index:200;
+  padding:12px 18px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  min-width:170px;
+}
+#pom-mode{font-size:.68rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+#pom-display{font-size:2rem;font-weight:200;color:var(--accent2);letter-spacing:4px}
+#pom-controls{display:flex;gap:6px}
+.pom-btn{
+  background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.35);
+  color:var(--accent2);border-radius:8px;padding:4px 10px;
+  cursor:pointer;font-size:.75rem;transition:all .2s;
+}
+.pom-btn:hover{background:rgba(167,139,250,.35)}
+#pom-count{font-size:.68rem;color:var(--text-muted)}
+#pom-ring{
+  width:54px;height:54px;border-radius:50%;
+  border:3px solid rgba(167,139,250,.2);
+  border-top-color:var(--accent2);
+  display:none;animation:spin 1s linear infinite;margin-bottom:2px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* BG upload button (top-center) */
+#bg-upload-btn{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;
+  padding:8px 18px;border-radius:20px;cursor:pointer;font-size:.78rem;
+  background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.2);
+  color:var(--text-muted);transition:all .2s;white-space:nowrap;
+}
+#bg-upload-btn:hover{background:rgba(255,255,255,.13);color:var(--text)}
+
+/* ══════════════════════════════
+   MUSIC PLAYER (bottom)
+══════════════════════════════ */
+#music-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  padding:9px 20px;display:flex;align-items:center;gap:14px;
+  background:rgba(8,13,26,.75);border-top:1px solid var(--glass-border);
+  backdrop-filter:blur(30px);
+}
+.m-btn{background:none;border:none;color:var(--accent3);cursor:pointer;font-size:1.1rem;padding:3px;transition:transform .2s}
+.m-btn:hover{transform:scale(1.18)}
+#m-title{font-size:.82rem;color:var(--text-muted);min-width:100px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m-progress{flex:1;height:3px;-webkit-appearance:none;appearance:none;background:rgba(96,165,250,.2);border-radius:2px;cursor:pointer;outline:none}
+#m-progress::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;background:var(--accent3);border-radius:50%}
+#m-time{font-size:.7rem;color:var(--text-muted);min-width:80px;text-align:center}
+#m-vol{width:72px;height:3px;-webkit-appearance:none;appearance:none;background:rgba(96,165,250,.2);border-radius:2px;outline:none}
+#m-vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;background:var(--accent3);border-radius:50%}
+#m-upload{
+  background:rgba(96,165,250,.14);border:1px solid rgba(96,165,250,.3);
+  color:var(--accent3);border-radius:8px;padding:5px 12px;
+  cursor:pointer;font-size:.78rem;white-space:nowrap;transition:all .2s;
+}
+#m-upload:hover{background:rgba(96,165,250,.28)}
+#m-playlist{
+  background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);
+  color:var(--accent3);border-radius:8px;padding:5px 10px;
+  cursor:pointer;font-size:.78rem;transition:all .2s;
+}
+#m-playlist:hover{background:rgba(96,165,250,.22)}
+
+/* ══════════════════════════════
+   LAYOUT
+══════════════════════════════ */
+#app{
+  position:relative;z-index:10;
+  height:100vh;
+  display:flex;flex-direction:column;
+  padding:80px 20px 62px;
+  gap:12px;
+  overflow:hidden;
+}
+
+/* NAV */
+#nav{display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0}
+.nav-btn{
+  background:var(--glass);border:1px solid var(--glass-border);
+  color:var(--text-muted);border-radius:12px;
+  padding:7px 16px;cursor:pointer;font-size:.85rem;
+  transition:all .22s;backdrop-filter:var(--blur);
+}
+.nav-btn:hover{background:var(--glass-hover);color:var(--text)}
+.nav-btn.active{
+  background:linear-gradient(135deg,rgba(124,159,230,.28),rgba(167,139,250,.28));
+  border-color:rgba(167,139,250,.5);color:#fff;
+}
+
+/* TAB CONTAINER */
+#tab-content{flex:1;overflow:hidden;position:relative}
+.tab{display:none;height:100%;overflow:auto}
+.tab.active{display:block}
+.tab::-webkit-scrollbar{width:5px}
+.tab::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+/* ══════════════════════════════
+   TAB: NOTES
+══════════════════════════════ */
+#tab-notes.active{display:grid;grid-template-columns:260px 1fr;gap:14px;height:100%}
+
+/* Sidebar */
+#notes-sidebar{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px}
+#notes-sidebar::-webkit-scrollbar{width:3px}
+#notes-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.sidebar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.side-label{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px}
+.mini-select{
+  background:rgba(255,255,255,.07);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:7px;padding:3px 7px;font-size:.72rem;outline:none;cursor:pointer;
+}
+.note-item{
+  padding:10px 13px;border-radius:11px;
+  background:var(--glass);border:1px solid var(--glass-border);
+  cursor:pointer;transition:all .2s;
+}
+.note-item:hover{background:var(--glass-hover)}
+.note-item.active{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.14)}
+.note-item-title{font-size:.88rem;line-height:1.3}
+.note-item-meta{font-size:.7rem;color:var(--text-muted);margin-top:3px;display:flex;gap:6px;align-items:center}
+.cat-chip{
+  font-size:.62rem;padding:1px 7px;border-radius:9px;
+  display:inline-block;
+}
+.cat-vocab{background:rgba(96,165,250,.2);color:var(--accent3);border:1px solid rgba(96,165,250,.3)}
+.cat-grammar{background:rgba(167,139,250,.2);color:var(--accent2);border:1px solid rgba(167,139,250,.3)}
+.cat-general{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+
+/* Editor */
+#note-editor{
+  display:flex;flex-direction:column;gap:10px;
+  background:var(--glass);border:1px solid var(--glass-border);
+  backdrop-filter:var(--blur);border-radius:var(--radius);
+  padding:18px;overflow:hidden;
+}
+.editor-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#note-title{
+  background:transparent;border:none;border-bottom:1px solid var(--glass-border);
+  color:var(--text);font-size:1.3rem;font-weight:300;
+  padding:5px 2px;outline:none;flex:1;min-width:150px;
+}
+.editor-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.act-btn{
+  background:rgba(255,255,255,.08);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:8px;padding:5px 12px;
+  cursor:pointer;font-size:.78rem;transition:all .2s;white-space:nowrap;
+}
+.act-btn:hover{background:rgba(255,255,255,.18)}
+.act-btn.notion{background:rgba(124,159,230,.2);border-color:rgba(124,159,230,.4);color:var(--accent1)}
+#note-cat{
+  background:rgba(255,255,255,.07);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:8px;padding:5px 9px;font-size:.78rem;outline:none;
+}
+
+/* Toolbar */
+#toolbar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--glass-border)}
+.tb-btn{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+  color:var(--text);border-radius:6px;padding:3px 9px;
+  cursor:pointer;font-size:.78rem;transition:all .2s;
+}
+.tb-btn:hover{background:rgba(255,255,255,.18)}
+.tb-sep{width:1px;height:18px;background:var(--glass-border);margin:0 3px}
+#tag-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:24px}
+.note-tag{
+  background:rgba(124,159,230,.22);border:1px solid rgba(124,159,230,.35);
+  border-radius:18px;padding:2px 9px;font-size:.72rem;color:var(--accent1);cursor:pointer;
+}
+.note-tag:hover{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fca5a5}
+
+#editor-body{
+  flex:1;outline:none;overflow-y:auto;
+  font-size:.93rem;line-height:1.8;
+  color:var(--text);
+  padding:4px 2px;
+  min-height:100px;
+}
+#editor-body::-webkit-scrollbar{width:4px}
+#editor-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+#editor-body:empty::before{content:attr(data-placeholder);color:var(--text-muted);pointer-events:none}
+#editor-body strong{color:#fff}
+#editor-body em{color:var(--accent3)}
+#editor-body u{text-decoration-color:var(--accent2)}
+#editor-body h2{color:var(--accent1);font-weight:400;font-size:1.05rem;margin:8px 0 4px}
+#editor-body blockquote{border-left:3px solid var(--accent2);padding-left:12px;color:var(--text-muted);margin:6px 0}
+#editor-body code{background:rgba(255,255,255,.1);border-radius:4px;padding:1px 5px;font-family:monospace;color:var(--accent3)}
+.editor-footer{font-size:.7rem;color:var(--text-muted);display:flex;justify-content:space-between}
+
+/* ══════════════════════════════
+   TAB: GALLERY
+══════════════════════════════ */
+#tab-gallery{padding:4px 2px}
+.gallery-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.filter-chip{
+  padding:5px 14px;border-radius:18px;font-size:.78rem;cursor:pointer;
+  background:var(--glass);border:1px solid var(--glass-border);color:var(--text-muted);
+  transition:all .2s;
+}
+.filter-chip:hover,.filter-chip.active{
+  background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.45);color:var(--text);
+}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:16px;
+  perspective:1400px;
+}
+/* ── 3D Card ── */
+.g-card{
+  padding:18px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.1) 0%,rgba(20,28,60,.7) 100%);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  cursor:pointer;position:relative;overflow:hidden;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:box-shadow .12s ease,border-color .12s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -2px 0 rgba(0,0,0,.25),
+    inset 2px 0 0 rgba(255,255,255,.05),
+    0 6px 16px rgba(0,0,0,.45),
+    0 14px 40px rgba(0,0,0,.3),
+    0 0 0 1px rgba(255,255,255,.04);
+}
+/* Shine highlight that follows mouse */
+.g-card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.2) 0%,rgba(255,255,255,.04) 40%,transparent 65%);
+  opacity:0;transition:opacity .2s;
+}
+.g-card:hover::after{opacity:1}
+.g-card:hover{
+  border-color:rgba(255,255,255,.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -2px 0 rgba(0,0,0,.3),
+    inset 2px 0 0 rgba(255,255,255,.07),
+    0 16px 48px rgba(0,0,0,.6),
+    0 24px 72px rgba(0,0,0,.35),
+    0 0 0 1px rgba(255,255,255,.08);
+}
+
+/* ── Warm Night Light Corners ── */
+.rgb-tl{
+  position:absolute;top:-1px;left:-1px;
+  width:48px;height:48px;
+  border-top:2px solid rgba(255,195,70,.6);
+  border-left:2px solid rgba(255,195,70,.6);
+  border-radius:14px 0 0 0;
+  pointer-events:none;z-index:6;
+  animation:warmGlow 4s ease-in-out infinite;
+}
+.rgb-br{
+  position:absolute;bottom:-1px;right:-1px;
+  width:48px;height:48px;
+  border-bottom:2px solid rgba(255,195,70,.6);
+  border-right:2px solid rgba(255,195,70,.6);
+  border-radius:0 0 14px 0;
+  pointer-events:none;z-index:6;
+  animation:warmGlow 4s ease-in-out infinite 1.6s;
+}
+@keyframes warmGlow{
+  0%,100%{
+    border-color:rgba(255,185,50,.45);
+    box-shadow:
+      0 0 8px  rgba(255,175,30,.5),
+      0 0 20px rgba(255,150,10,.22),
+      0 0 44px rgba(255,130,0,.08);
+    filter:blur(.3px);
+  }
+  50%{
+    border-color:rgba(255,220,110,.9);
+    box-shadow:
+      0 0 14px rgba(255,215,80,.75),
+      0 0 32px rgba(255,180,30,.42),
+      0 0 64px rgba(255,150,0,.18),
+      0 0 100px rgba(255,120,0,.06);
+    filter:blur(.5px);
+  }
+}
+
+.g-card-type{font-size:.62rem;color:var(--accent2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px}
+.g-card-de{font-size:1.15rem;font-weight:600;margin-bottom:5px;letter-spacing:.2px}
+.g-card-zh{font-size:.84rem;color:var(--text-muted);margin-bottom:8px}
+.g-card-ex{font-size:.78rem;color:var(--text-muted);font-style:italic;border-top:1px solid var(--glass-border);padding-top:8px}
+.g-card-topic{
+  position:absolute;top:10px;right:10px;
+  font-size:.62rem;background:rgba(124,159,230,.18);
+  border-radius:9px;padding:2px 7px;color:var(--accent1);
+}
+.g-card-del{
+  position:absolute;bottom:8px;right:8px;
+  background:none;border:none;color:rgba(255,80,80,.4);cursor:pointer;font-size:.72rem;
+  transition:color .2s;
+}
+.g-card-del:hover{color:rgba(255,80,80,.9)}
+
+/* ══════════════════════════════
+   TAB: CALENDAR
+══════════════════════════════ */
+#tab-calendar.active{display:grid;grid-template-columns:1fr 300px;gap:14px;height:100%}
+.cal-wrap{padding:18px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cal-nav{
+  background:none;border:1px solid var(--glass-border);color:var(--text);
+  border-radius:8px;padding:5px 12px;cursor:pointer;transition:all .2s;
+}
+.cal-nav:hover{background:var(--glass-hover)}
+.cal-title{font-size:1rem;font-weight:300}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:.7rem;color:var(--text-muted);margin-bottom:7px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{
+  aspect-ratio:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  border-radius:9px;cursor:pointer;font-size:.85rem;
+  transition:all .18s;position:relative;
+}
+.cal-cell:hover{background:var(--glass-hover)}
+.cal-cell.today{background:rgba(96,165,250,.25);border:1px solid rgba(96,165,250,.5)}
+.cal-cell.selected{background:rgba(167,139,250,.3);border:1px solid rgba(167,139,250,.55)}
+.cal-cell.other{opacity:.3}
+.cal-dot{width:4px;height:4px;background:var(--accent2);border-radius:50%;position:absolute;bottom:3px}
+.events-panel{padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.events-panel::-webkit-scrollbar{width:3px}
+.events-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.ep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ep-title{font-size:.82rem;color:var(--text-muted)}
+.ev-item{
+  padding:10px 13px;border-radius:10px;
+  background:rgba(167,139,250,.1);border-left:3px solid var(--accent2);
+  font-size:.84rem;position:relative;
+}
+.ev-time{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+.ev-del{
+  position:absolute;top:8px;right:8px;background:none;border:none;
+  color:rgba(255,80,80,.4);cursor:pointer;font-size:.72rem;
+}
+.ev-del:hover{color:rgba(255,80,80,.9)}
+.ev-type-study{border-left-color:var(--accent3)}
+.ev-type-exam{border-left-color:#f87171}
+.ev-type-review{border-left-color:#fbbf24}
+
+/* ══════════════════════════════
+   TAB: SEARCH
+══════════════════════════════ */
+#tab-search{padding:4px 2px}
+.search-bar{display:flex;gap:9px;margin-bottom:18px}
+#search-q{
+  flex:1;background:var(--glass);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:12px;padding:11px 17px;font-size:.95rem;
+  outline:none;transition:border-color .2s;
+}
+#search-q:focus{border-color:rgba(124,159,230,.55)}
+#search-q::placeholder{color:var(--text-muted)}
+.s-btn{
+  background:linear-gradient(135deg,rgba(124,159,230,.35),rgba(167,139,250,.35));
+  border:1px solid rgba(167,139,250,.45);color:#fff;
+  border-radius:12px;padding:11px 20px;cursor:pointer;font-size:.85rem;
+  transition:all .2s;white-space:nowrap;
+}
+.s-btn:hover{transform:translateY(-1px)}
+.s-btn.duden{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.4);color:#6ee7b7}
+.s-btn.google{background:rgba(96,165,250,.2);border-color:rgba(96,165,250,.4);color:var(--accent3)}
+#search-results{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:10px;margin-bottom:20px;
+}
+.res-section-title{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.res-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.res-cat{padding:14px;border-radius:13px;background:var(--glass);border:1px solid var(--glass-border)}
+.res-cat-name{font-size:.72rem;color:var(--accent1);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;display:flex;justify-content:space-between}
+.res-link{
+  display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:7px;
+  font-size:.8rem;color:var(--text-muted);cursor:pointer;text-decoration:none;
+  transition:all .2s;
+}
+.res-link:hover{background:var(--glass-hover);color:var(--text)}
+.res-del{background:none;border:none;color:rgba(255,80,80,.35);cursor:pointer;font-size:.68rem;margin-left:auto}
+.res-del:hover{color:rgba(255,80,80,.8)}
+
+/* ══════════════════════════════
+   TAB: MEMO / PROGRESS
+══════════════════════════════ */
+#tab-memo.active{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:100%;overflow:hidden}
+.memo-col{padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.memo-col::-webkit-scrollbar{width:3px}
+.memo-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.section-h{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px}
+.memo-ta{
+  width:100%;background:rgba(255,255,255,.05);
+  border:1px solid var(--glass-border);color:var(--text);
+  border-radius:10px;padding:11px;font-size:.88rem;resize:none;
+  outline:none;font-family:inherit;min-height:90px;
+  transition:border-color .2s;
+}
+.memo-ta:focus{border-color:rgba(124,159,230,.45)}
+.goal-item{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.goal-item input[type=checkbox]{
+  accent-color:var(--accent2);width:15px;height:15px;cursor:pointer;flex-shrink:0;
+}
+.goal-text{flex:1;font-size:.86rem}
+.goal-done{text-decoration:line-through;color:var(--text-muted)}
+.goal-del{background:none;border:none;color:rgba(255,80,80,.35);cursor:pointer;font-size:.72rem}
+.goal-del:hover{color:rgba(255,80,80,.8)}
+.add-row{display:flex;gap:7px;margin-top:4px}
+.mini-input{
+  flex:1;background:rgba(255,255,255,.07);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:9px;padding:7px 11px;font-size:.83rem;
+  outline:none;font-family:inherit;
+}
+.mini-btn{
+  background:linear-gradient(135deg,rgba(124,159,230,.3),rgba(167,139,250,.3));
+  border:1px solid rgba(167,139,250,.4);color:#fff;
+  border-radius:9px;padding:7px 14px;cursor:pointer;font-size:.8rem;
+  white-space:nowrap;
+}
+.prog-item{margin-bottom:11px}
+.prog-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;align-items:center}
+.prog-num{
+  width:46px;background:rgba(255,255,255,.07);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:6px;padding:2px 5px;font-size:.78rem;
+  outline:none;text-align:center;
+}
+.prog-bg{height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent3),var(--accent2));transition:width .5s}
+.weekly-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.week-day{
+  border-radius:9px;padding:9px 3px;cursor:pointer;
+  border:1px solid var(--glass-border);background:var(--glass);transition:all .2s;
+}
+.week-day.done{background:rgba(167,139,250,.25);border-color:rgba(167,139,250,.5)}
+.week-day-label{font-size:.65rem;color:var(--text-muted)}
+.week-day-mark{font-size:.72rem;color:var(--text-muted);margin-top:3px}
+.week-day.done .week-day-mark{color:var(--accent2)}
+
+/* ══════════════════════════════
+   TAB: SETTINGS / NOTION
+══════════════════════════════ */
+#tab-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:100%}
+.settings-col{padding:20px;overflow-y:auto}
+.settings-col::-webkit-scrollbar{width:3px}
+.settings-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.s-section{margin-bottom:22px}
+.s-h{font-size:.72rem;color:var(--accent1);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.s-field{margin-bottom:12px}
+.s-label{font-size:.75rem;color:var(--text-muted);display:block;margin-bottom:5px}
+.s-input{
+  width:100%;background:var(--glass);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:10px;padding:9px 13px;font-size:.85rem;
+  outline:none;font-family:monospace;transition:border-color .2s;
+}
+.s-input:focus{border-color:rgba(124,159,230,.45)}
+.s-btn{
+  width:100%;background:linear-gradient(135deg,rgba(124,159,230,.3),rgba(167,139,250,.3));
+  border:1px solid rgba(167,139,250,.4);color:#fff;border-radius:10px;
+  padding:10px;cursor:pointer;font-size:.82rem;margin-top:5px;transition:all .2s;
+}
+.s-btn:hover{background:linear-gradient(135deg,rgba(124,159,230,.45),rgba(167,139,250,.45));transform:translateY(-1px)}
+#notion-status{display:none;font-size:.78rem;margin-top:8px;padding:8px 12px;border-radius:8px}
+#notion-status.ok{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+#notion-status.err{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.stat-box{padding:13px;border-radius:11px;background:var(--glass);border:1px solid var(--glass-border);text-align:center}
+.stat-num{font-size:1.5rem;font-weight:200}
+.stat-lbl{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+.help-text{font-size:.78rem;color:var(--text-muted);line-height:1.8}
+.help-text code{color:var(--accent3);background:rgba(255,255,255,.1);border-radius:4px;padding:1px 5px;font-size:.75rem}
+
+/* ══════════════════════════════
+   MODALS
+══════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{
+  background:rgba(12,18,38,.97);
+  border:1px solid var(--glass-border);border-radius:20px;
+  padding:26px;min-width:420px;max-width:90vw;max-height:80vh;overflow-y:auto;
+}
+.modal-h{font-size:1rem;font-weight:400;margin-bottom:18px;color:#fff}
+.m-field{margin-bottom:12px}
+.m-label{font-size:.75rem;color:var(--text-muted);display:block;margin-bottom:5px}
+.m-input{
+  width:100%;background:var(--glass);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:10px;padding:9px 13px;font-size:.88rem;
+  outline:none;font-family:inherit;transition:border-color .2s;
+}
+.m-input:focus{border-color:rgba(124,159,230,.45)}
+.m-select{
+  width:100%;background:rgba(12,18,38,.95);border:1px solid var(--glass-border);
+  color:var(--text);border-radius:10px;padding:9px 13px;font-size:.88rem;outline:none;
+}
+.m-actions{display:flex;gap:9px;margin-top:18px}
+.m-cancel{
+  flex:1;background:var(--glass);border:1px solid var(--glass-border);
+  color:var(--text-muted);border-radius:10px;padding:10px;cursor:pointer;font-size:.85rem;
+}
+.m-save{
+  flex:1;background:linear-gradient(135deg,rgba(124,159,230,.45),rgba(167,139,250,.45));
+  border:1px solid rgba(167,139,250,.55);color:#fff;
+  border-radius:10px;padding:10px;cursor:pointer;font-size:.85rem;
+}
+
+/* Playlist dropdown */
+#playlist-panel{
+  position:fixed;bottom:52px;right:20px;z-index:300;
+  min-width:220px;max-height:250px;overflow-y:auto;
+  padding:10px;display:none;
+}
+#playlist-panel.show{display:block}
+.pl-item{
+  padding:7px 10px;border-radius:8px;font-size:.82rem;cursor:pointer;
+  transition:all .18s;display:flex;align-items:center;gap:7px;
+}
+.pl-item:hover{background:var(--glass-hover)}
+.pl-item.playing{color:var(--accent3)}
+
+/* FAB */
+#fab{
+  position:fixed;bottom:68px;right:20px;z-index:210;
+  width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  border:none;color:#fff;font-size:1.4rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(124,159,230,.4);transition:all .2s;
+}
+#fab:hover{transform:scale(1.1)}
+
+input[type=file]{display:none}
+input[type=range]{cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div id="stars"></div>
+
+<!-- Background layer -->
+<div id="bg-layer"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="bg-file" accept="image/*" onchange="setBg(event)">
+<input type="file" id="music-file" accept="audio/*" multiple onchange="addMusic(event)">
+
+<!-- BG Upload Button (center-top) -->
+<button id="bg-upload-btn" onclick="$('bg-file').click()">🖼 上傳背景圖</button>
+
+<!-- Clock (top-left) -->
+<div id="clock-widget" class="glass">
+  <div id="clock-time">00:00:00</div>
+  <div id="clock-date"></div>
+</div>
+
+<!-- Pomodoro (top-right) -->
+<div id="pom-widget" class="glass">
+  <div id="pom-mode">🍅 專注</div>
+  <div id="pom-ring"></div>
+  <div id="pom-display">25:00</div>
+  <div id="pom-controls">
+    <button class="pom-btn" onclick="pomStart()">▶</button>
+    <button class="pom-btn" onclick="pomPause()">⏸</button>
+    <button class="pom-btn" onclick="pomReset()">↺</button>
+    <button class="pom-btn" onclick="pomNext()">⏭</button>
+  </div>
+  <div id="pom-count">第 1 個番茄</div>
+</div>
+
+<!-- App wrapper -->
+<div id="app">
+  <nav id="nav">
+    <button class="nav-btn active" data-tab="notes">📝 筆記</button>
+    <button class="nav-btn" data-tab="gallery">📚 單字・文法庫</button>
+    <button class="nav-btn" data-tab="calendar">📅 行事曆</button>
+    <button class="nav-btn" data-tab="search">🔍 搜尋・資源</button>
+    <button class="nav-btn" data-tab="memo">📊 備忘・進度</button>
+    <button class="nav-btn" data-tab="settings">⚙ 設定・Notion</button>
+  </nav>
+
+  <div id="tab-content">
+
+    <!-- ─── NOTES ─── -->
+    <div class="tab active" id="tab-notes">
+      <div id="notes-sidebar">
+        <div class="sidebar-top">
+          <span class="side-label">我的筆記</span>
+          <select class="mini-select" id="note-filter" onchange="renderNotes()">
+            <option value="all">全部</option>
+            <option value="general">一般</option>
+            <option value="vocab">單字</option>
+            <option value="grammar">文法</option>
+          </select>
+        </div>
+        <div id="notes-list"></div>
+      </div>
+
+      <div id="note-editor">
+        <div class="editor-top">
+          <input id="note-title" type="text" placeholder="筆記標題…" value="歡迎使用 DeutschStudio">
+          <div class="editor-actions">
+            <select id="note-cat" class="mini-select">
+              <option value="general">一般</option>
+              <option value="vocab">單字</option>
+              <option value="grammar">文法</option>
+            </select>
+            <button class="act-btn" onclick="saveNote()">💾 儲存</button>
+            <button class="act-btn notion" onclick="pushNoteToNotion()">☁ Notion</button>
+            <button class="act-btn" onclick="exportNote()">↗ Markdown</button>
+            <button class="act-btn" onclick="deleteCurrentNote()" style="color:#fca5a5">🗑</button>
+          </div>
+        </div>
+
+        <div id="toolbar">
+          <button class="tb-btn" onclick="cmd('bold')"><b>B</b></button>
+          <button class="tb-btn" onclick="cmd('italic')"><i>I</i></button>
+          <button class="tb-btn" onclick="cmd('underline')"><u>U</u></button>
+          <button class="tb-btn" onclick="cmd('strikeThrough')"><s>S</s></button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="cmdBlock('h2')">H2</button>
+          <button class="tb-btn" onclick="cmd('insertUnorderedList')">• 清單</button>
+          <button class="tb-btn" onclick="cmd('insertOrderedList')">1. 清單</button>
+          <button class="tb-btn" onclick="insertQuote()">❝ 引用</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="tpl('nomen')">名詞卡</button>
+          <button class="tb-btn" onclick="tpl('verb')">動詞卡</button>
+          <button class="tb-btn" onclick="tpl('adj')">形容詞</button>
+          <button class="tb-btn" onclick="tpl('rule')">文法規則</button>
+          <button class="tb-btn" onclick="tpl('dialog')">對話</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="addTag()">🏷 標籤</button>
+        </div>
+
+        <div id="tag-row"></div>
+
+        <div id="editor-body" contenteditable="true" spellcheck="false"
+             data-placeholder="開始記錄德文筆記… 支援中文、德文、例句 ✍">
+        </div>
+
+        <div class="editor-footer">
+          <span id="word-count">0 字</span>
+          <span id="save-status">未儲存</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── GALLERY ─── -->
+    <div class="tab" id="tab-gallery">
+      <div class="gallery-ctrl">
+        <span class="side-label">類型：</span>
+        <button class="filter-chip active" data-gtype="all" onclick="setGType('all',this)">全部</button>
+        <button class="filter-chip" data-gtype="vocab" onclick="setGType('vocab',this)">📖 單字</button>
+        <button class="filter-chip" data-gtype="grammar" onclick="setGType('grammar',this)">📐 文法</button>
+        <span class="side-label" style="margin-left:8px">主題：</span>
+        <div id="topic-chips"></div>
+        <div style="margin-left:auto;display:flex;gap:7px">
+          <button class="filter-chip" onclick="openModal('modal-topic')" style="background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.35);color:var(--accent3)">＋ 主題</button>
+          <button class="filter-chip" onclick="openGalleryModal()" style="background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.4);color:var(--accent2)">＋ 新增卡片</button>
+        </div>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+
+    <!-- ─── CALENDAR ─── -->
+    <div class="tab" id="tab-calendar">
+      <div class="glass cal-wrap">
+        <div class="cal-head">
+          <button class="cal-nav" onclick="calMove(-1)">＜</button>
+          <div class="cal-title" id="cal-title"></div>
+          <button class="cal-nav" onclick="calMove(1)">＞</button>
+        </div>
+        <div class="cal-dow"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="glass events-panel" id="events-panel">
+        <div class="ep-head">
+          <div class="ep-title" id="ep-date">今天</div>
+          <button class="filter-chip" onclick="openModal('modal-event')" style="background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.4);color:var(--accent2)">＋ 新增</button>
+        </div>
+        <div id="events-list"></div>
+      </div>
+    </div>
+
+    <!-- ─── SEARCH ─── -->
+    <div class="tab" id="tab-search">
+      <div class="search-bar">
+        <input id="search-q" type="text" placeholder="搜尋單字、文法、筆記…" onkeydown="if(e.key==='Enter'||event.key==='Enter')doSearch()">
+        <button class="s-btn" onclick="doSearch()">🔍 搜尋</button>
+        <button class="s-btn google" onclick="goGoogle()">Google</button>
+        <button class="s-btn duden" onclick="goDuden()">Duden</button>
+        <button class="s-btn" onclick="openModal('modal-res')" style="background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.4)">＋ 資源</button>
+      </div>
+      <div class="res-section-title">搜尋結果</div>
+      <div id="search-results"></div>
+      <div class="res-section-title" style="margin-top:18px">學習資源書籤</div>
+      <div class="res-cats" id="res-cats"></div>
+    </div>
+
+    <!-- ─── MEMO ─── -->
+    <div class="tab" id="tab-memo">
+      <div class="glass memo-col">
+        <div>
+          <div class="section-h">📌 備忘錄</div>
+          <textarea class="memo-ta" id="memo-ta" rows="5" placeholder="今日重點、待辦、靈感…" oninput="saveMemo()"></textarea>
+        </div>
+        <div>
+          <div class="section-h">🎯 學習目標</div>
+          <div id="goals-list"></div>
+          <div class="add-row">
+            <input class="mini-input" id="goal-in" placeholder="新增目標…" onkeydown="if(event.key==='Enter')addGoal()">
+            <button class="mini-btn" onclick="addGoal()">新增</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-h">📅 本週打卡</div>
+          <div class="weekly-grid" id="weekly-grid"></div>
+        </div>
+      </div>
+      <div class="glass memo-col">
+        <div>
+          <div class="section-h">📈 學習進度</div>
+          <div id="prog-list"></div>
+          <div class="add-row" style="flex-direction:column;gap:7px">
+            <input class="mini-input" id="prog-name" placeholder="進度名稱（如 A1 單字）">
+            <div class="add-row">
+              <input class="mini-input" id="prog-val" type="number" min="0" max="100" placeholder="%" style="max-width:80px">
+              <button class="mini-btn" onclick="addProg()">新增</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div class="tab" id="tab-settings">
+      <div class="glass settings-col">
+        <div class="s-section">
+          <div class="s-h">⚙ Notion 連動</div>
+          <div class="help-text" style="margin-bottom:12px">
+            ⚠ 由於瀏覽器 CORS 限制，請用本地伺服器開啟此檔案：<br>
+            <code>python -m http.server 8080</code>，再開 <code>localhost:8080</code>
+          </div>
+          <div class="s-field">
+            <label class="s-label">Integration Token</label>
+            <input type="password" class="s-input" id="s-token" placeholder="secret_xxxxxx…" oninput="saveNS()">
+          </div>
+          <div class="s-field">
+            <label class="s-label">筆記資料庫 ID</label>
+            <input type="text" class="s-input" id="s-notes-db" placeholder="32位數 Database ID…" oninput="saveNS()">
+          </div>
+          <div class="s-field">
+            <label class="s-label">單字資料庫 ID</label>
+            <input type="text" class="s-input" id="s-vocab-db" placeholder="32位數 Database ID…" oninput="saveNS()">
+          </div>
+          <button class="s-btn" onclick="testNotion()">🔗 測試連線</button>
+          <button class="s-btn" onclick="syncAll()" style="margin-top:7px">☁ 同步所有筆記</button>
+          <div id="notion-status"></div>
+        </div>
+        <div class="s-section">
+          <div class="s-h">🎨 外觀</div>
+          <div class="s-field">
+            <label class="s-label">背景透明度</label>
+            <input type="range" min="0" max="60" value="20" id="bg-opacity"
+              oninput="$('bg-layer').style.opacity=this.value/100;ls('bgOp',this.value)"
+              style="width:100%;accent-color:var(--accent2)">
+          </div>
+        </div>
+        <div class="s-section">
+          <div class="s-h">💾 媒體庫（自動儲存）</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:10px;line-height:1.7">
+            背景圖與音樂會自動存入瀏覽器 IndexedDB，<br>下次開啟此檔案時自動載入，不需重新上傳。
+          </div>
+          <div id="media-manager"></div>
+        </div>
+      </div>
+      <div class="glass settings-col">
+        <div class="s-section">
+          <div class="s-h">📊 學習統計</div>
+          <div class="stat-grid" id="stat-grid"></div>
+        </div>
+        <div class="s-section" style="margin-top:16px">
+          <div class="s-h">💡 使用說明</div>
+          <div class="help-text">
+            • <b>筆記</b>：支援富文本，可插入德文筆記模板<br>
+            • <b>單字/文法庫</b>：卡片式管理，可依主題篩選<br>
+            • <b>番茄鐘</b>：右上角，25分專注→5分休息循環<br>
+            • <b>音樂</b>：底部上傳，支援多首播放清單<br>
+            • <b>背景</b>：頂部中央按鈕上傳背景圖<br>
+            • <b>行事曆</b>：點選日期新增學習事件<br>
+            • <b>搜尋</b>：搜尋庫內資料，或跳轉 Duden/Google<br>
+            • <b>Notion</b>：設定 Token 後可同步筆記到 Notion
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-content -->
+</div><!-- /app -->
+
+<!-- FAB -->
+<button id="fab" onclick="fabClick()">＋</button>
+
+<!-- Music bar -->
+<div id="music-bar">
+  <button class="m-btn" onclick="mPrev()">⏮</button>
+  <button class="m-btn" id="m-play" onclick="mToggle()">▶</button>
+  <button class="m-btn" onclick="mNext()">⏭</button>
+  <span id="m-title">尚未載入音樂</span>
+  <input type="range" id="m-progress" value="0" min="0" max="100" step=".1" oninput="mSeek(this.value)">
+  <span id="m-time">0:00 / 0:00</span>
+  <span style="font-size:.8rem;color:var(--text-muted)">🔊</span>
+  <input type="range" id="m-vol" value="70" min="0" max="100" oninput="mVol(this.value)">
+  <button id="m-playlist" onclick="togglePL()">📋</button>
+  <button id="m-upload" onclick="$('music-file').click()">＋ 上傳音樂</button>
+</div>
+
+<!-- Playlist panel -->
+<div class="glass" id="playlist-panel"></div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- New Note -->
+<div class="overlay" id="modal-note">
+  <div class="modal">
+    <div class="modal-h">新增筆記</div>
+    <div class="m-field"><label class="m-label">標題</label><input class="m-input" id="mn-title" placeholder="筆記標題…"></div>
+    <div class="m-field"><label class="m-label">類別</label>
+      <select class="m-select" id="mn-cat">
+        <option value="general">一般</option>
+        <option value="vocab">單字</option>
+        <option value="grammar">文法</option>
+      </select>
+    </div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeModal('modal-note')">取消</button>
+      <button class="m-save" onclick="createNote()">建立</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Card -->
+<div class="overlay" id="modal-gallery">
+  <div class="modal">
+    <div class="modal-h" id="mg-title">新增卡片</div>
+    <div class="m-field"><label class="m-label">類型</label>
+      <select class="m-select" id="mg-type">
+        <option value="vocab">📖 單字</option>
+        <option value="grammar">📐 文法</option>
+      </select>
+    </div>
+    <div class="m-field"><label class="m-label">德文</label><input class="m-input" id="mg-de" placeholder="der Hund、gehen、groß…"></div>
+    <div class="m-field"><label class="m-label">中文解釋</label><input class="m-input" id="mg-zh" placeholder="狗、去、大…"></div>
+    <div class="m-field"><label class="m-label">例句 / 補充說明</label><input class="m-input" id="mg-ex" placeholder="Der Hund ist groß."></div>
+    <div class="m-field"><label class="m-label">主題</label><select class="m-select" id="mg-topic"></select></div>
+    <input type="hidden" id="mg-id">
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeModal('modal-gallery')">取消</button>
+      <button class="m-save" onclick="saveCard()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Topic -->
+<div class="overlay" id="modal-topic">
+  <div class="modal">
+    <div class="modal-h">新增主題</div>
+    <div class="m-field"><label class="m-label">名稱</label><input class="m-input" id="mt-name" placeholder="動物、日常生活、旅行…"></div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeModal('modal-topic')">取消</button>
+      <button class="m-save" onclick="addTopic()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event -->
+<div class="overlay" id="modal-event">
+  <div class="modal">
+    <div class="modal-h">新增行事曆事件</div>
+    <div class="m-field"><label class="m-label">標題</label><input class="m-input" id="me-title" placeholder="自習、考試、複習…"></div>
+    <div class="m-field"><label class="m-label">時間</label><input type="time" class="m-input" id="me-time"></div>
+    <div class="m-field"><label class="m-label">類型</label>
+      <select class="m-select" id="me-type">
+        <option value="study">📖 學習</option>
+        <option value="exam">📝 考試</option>
+        <option value="review">🔁 複習</option>
+        <option value="other">📌 其他</option>
+      </select>
+    </div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeModal('modal-event')">取消</button>
+      <button class="m-save" onclick="saveEvent()">新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resource -->
+<div class="overlay" id="modal-res">
+  <div class="modal">
+    <div class="modal-h">新增學習資源</div>
+    <div class="m-field"><label class="m-label">名稱</label><input class="m-input" id="mr-name" placeholder="Duden、Deutsche Welle…"></div>
+    <div class="m-field"><label class="m-label">URL</label><input type="url" class="m-input" id="mr-url" placeholder="https://…"></div>
+    <div class="m-field"><label class="m-label">類別</label><input class="m-input" id="mr-cat" placeholder="字典、新聞、文法、練習…"></div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="closeModal('modal-res')">取消</button>
+      <button class="m-save" onclick="saveRes()">新增</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+// ╔══════════════════════════════════════╗
+// ║  UTILS                               ║
+// ╚══════════════════════════════════════╝
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const ld = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const ls = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+
+// ╔══════════════════════════════════════╗
+// ║  STATE                               ║
+// ╚══════════════════════════════════════╝
+let notes    = ld('ds2_notes',   []);
+let gallery  = ld('ds2_gallery', []);
+let topics   = ld('ds2_topics',  ['動物','日常生活','旅行','學術','動詞變化','形容詞','句型']);
+let events   = ld('ds2_events',  {});
+let resources= ld('ds2_res', [
+  {name:'Duden',url:'https://www.duden.de',cat:'字典'},
+  {name:'Deutsche Welle',url:'https://www.dw.com/de',cat:'新聞'},
+  {name:'Verbformen',url:'https://www.verbformen.de',cat:'文法'},
+  {name:'Linguee DE↔ZH',url:'https://www.linguee.de',cat:'翻譯'},
+  {name:'LEO',url:'https://www.leo.org',cat:'字典'},
+  {name:'DWDS',url:'https://www.dwds.de',cat:'字典'},
+  {name:'Schubert-Verlag',url:'https://www.schubert-verlag.de',cat:'練習'},
+]);
+let goals    = ld('ds2_goals',  []);
+let progs    = ld('ds2_progs',  [{name:'A1 單字',val:0},{name:'A2 文法',val:0},{name:'每日閱讀',val:0}]);
+let weekLog  = ld('ds2_week',   {});
+let notionS  = ld('ds2_notion', {token:'',notesDb:'',vocabDb:''});
+
+let curNote  = null;
+let calY = new Date().getFullYear();
+let calM = new Date().getMonth();
+let calSel = todayKey();
+let gTypeF  = 'all';
+let gTopicF = 'all';
+
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}` }
+function p2(n){ return String(n).padStart(2,'0') }
+
+// ╔══════════════════════════════════════╗
+// ║  STARS                               ║
+// ╚══════════════════════════════════════╝
+(function(){
+  const c=$('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*100}vh;
+      width:${sz}px;height:${sz}px;
+      animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*4}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ╔══════════════════════════════════════╗
+// ║  CLOCK                               ║
+// ╚══════════════════════════════════════╝
+function tickClock(){
+  const n=new Date();
+  $('clock-time').textContent=n.toLocaleTimeString('zh-TW');
+  $('clock-date').textContent=n.toLocaleDateString('zh-TW',{weekday:'short',month:'short',day:'numeric'});
+}
+setInterval(tickClock,1000); tickClock();
+
+// ╔══════════════════════════════════════╗
+// ║  POMODORO                            ║
+// ╚══════════════════════════════════════╝
+const POM={focus:25*60,short:5*60,long:15*60};
+let pom={mode:'focus',rem:25*60,running:false,count:1,tmr:null};
+
+function pomFmt(s){return`${p2(Math.floor(s/60))}:${p2(s%60)}`}
+function pomRender(){
+  $('pom-display').textContent=pomFmt(pom.rem);
+  const labels={focus:'🍅 專注',short:'☕ 短休息',long:'🛌 長休息'};
+  $('pom-mode').textContent=labels[pom.mode];
+  $('pom-count').textContent=`第 ${pom.count} 個番茄`;
+  $('pom-ring').style.display=pom.running?'block':'none';
+}
+function pomStart(){
+  if(pom.running)return;
+  pom.running=true;
+  pom.tmr=setInterval(()=>{
+    if(pom.rem<=0){
+      clearInterval(pom.tmr); pom.running=false;
+      if(pom.mode==='focus'){
+        pom.count++;
+        pom.mode=pom.count%4===0?'long':'short';
+        logToday();
+      } else { pom.mode='focus'; }
+      pom.rem=POM[pom.mode];
+      try{ new Audio('data:audio/wav;base64,//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAGDgYtAgAyN+QWaAAihwMWm4G8QQRDiMcCBcH3Cc+CDv/7xA4Tvh9Yz0GPWWAAQQIaKggBpkQAHFEAAA==').play() }catch(e){}
+    } else { pom.rem--; }
+    pomRender();
+  },1000);
+  pomRender();
+}
+function pomPause(){ clearInterval(pom.tmr); pom.running=false; pomRender(); }
+function pomReset(){ pomPause(); pom.rem=POM[pom.mode]; pomRender(); }
+function pomNext(){
+  pomPause();
+  const seq=['focus','short','long'];
+  pom.mode=seq[(seq.indexOf(pom.mode)+1)%3];
+  pom.rem=POM[pom.mode]; pomRender();
+}
+pomRender();
+
+// ╔══════════════════════════════════════╗
+// ║  MUSIC PLAYER                        ║
+// ╚══════════════════════════════════════╝
+let playlist=[]; let curTrack=0;
+const aud=$('audio');
+aud.volume=0.7;
+aud.addEventListener('timeupdate',()=>{
+  if(!aud.duration)return;
+  $('m-progress').value=(aud.currentTime/aud.duration)*100;
+  $('m-time').textContent=`${mFmt(aud.currentTime)} / ${mFmt(aud.duration)}`;
+});
+aud.addEventListener('ended',mNext);
+function mFmt(s){return`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`}
+async function addMusic(e){
+  const files=Array.from(e.target.files);
+  for(const f of files){
+    const ab=await f.arrayBuffer();
+    const url=URL.createObjectURL(new Blob([ab],{type:f.type}));
+    playlist.push({name:f.name.replace(/\.[^.]+$/,''),url,_ab:ab,_mime:f.type,size:f.size});
+  }
+  if(curTrack===0&&playlist.length===files.length){ curTrack=0; mLoad(); }
+  await savePlaylistToDB();
+  e.target.value='';
+  renderPL();
+  renderMediaManager();
+}
+function mLoad(){
+  if(!playlist.length)return;
+  aud.src=playlist[curTrack].url;
+  $('m-title').textContent=playlist[curTrack].name;
+  renderPL();
+}
+function mToggle(){
+  if(!playlist.length)return;
+  if(aud.paused){ aud.play(); $('m-play').textContent='⏸'; }
+  else { aud.pause(); $('m-play').textContent='▶'; }
+}
+function mNext(){ if(!playlist.length)return; curTrack=(curTrack+1)%playlist.length; mLoad(); aud.play(); $('m-play').textContent='⏸'; renderPL(); }
+function mPrev(){ if(!playlist.length)return; curTrack=(curTrack-1+playlist.length)%playlist.length; mLoad(); aud.play(); $('m-play').textContent='⏸'; renderPL(); }
+function mSeek(v){ if(aud.duration) aud.currentTime=(v/100)*aud.duration; }
+function mVol(v){ aud.volume=v/100; }
+function togglePL(){ $('playlist-panel').classList.toggle('show'); }
+function renderPL(){
+  const p=$('playlist-panel');
+  p.innerHTML=playlist.map((t,i)=>`
+    <div class="pl-item ${i===curTrack?'playing':''}" onclick="curTrack=${i};mLoad();aud.play();$('m-play').textContent='⏸';renderPL()">
+      ${i===curTrack?'▶ ':''} ${t.name}
+    </div>`).join('');
+}
+
+// ╔══════════════════════════════════════╗
+// ║  INDEXED DB — 媒體持久化              ║
+// ╚══════════════════════════════════════╝
+let _db=null;
+const DB_NAME='DeutschStudioMedia', DB_VER=1;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('media')) d.createObjectStore('media');
+    };
+    req.onsuccess=e=>{ _db=e.target.result; res(_db); };
+    req.onerror=e=>rej(e);
+  });
+}
+function dbPut(key,val){
+  return new Promise((res,rej)=>{
+    const tx=_db.transaction('media','readwrite');
+    tx.objectStore('media').put(val,key);
+    tx.oncomplete=()=>res(); tx.onerror=e=>rej(e);
+  });
+}
+function dbGet(key){
+  return new Promise((res,rej)=>{
+    const tx=_db.transaction('media','readonly');
+    const r=tx.objectStore('media').get(key);
+    r.onsuccess=e=>res(e.target.result); r.onerror=e=>rej(e);
+  });
+}
+function dbDel(key){
+  return new Promise((res,rej)=>{
+    const tx=_db.transaction('media','readwrite');
+    tx.objectStore('media').delete(key);
+    tx.oncomplete=()=>res(); tx.onerror=e=>rej(e);
+  });
+}
+
+async function savePlaylistToDB(){
+  const data=playlist.map(t=>({name:t.name,ab:t._ab,mime:t._mime||'audio/mpeg',size:t.size||0}));
+  await dbPut('playlist',data);
+}
+
+async function loadStoredMedia(){
+  // 載入背景
+  const bgBlob=await dbGet('bg');
+  if(bgBlob){
+    $('bg-layer').style.backgroundImage=`url(${URL.createObjectURL(bgBlob)})`;
+  }
+  // 載入音樂庫
+  const stored=await dbGet('playlist');
+  if(stored&&stored.length){
+    for(const t of stored){
+      const blob=new Blob([t.ab],{type:t.mime||'audio/mpeg'});
+      playlist.push({name:t.name,url:URL.createObjectURL(blob),_ab:t.ab,_mime:t.mime,size:t.size});
+    }
+    curTrack=0; mLoad();
+  }
+  renderMediaManager();
+}
+
+function renderMediaManager(){
+  const el=$('media-manager'); if(!el)return;
+  const hasBg=!!$('bg-layer').style.backgroundImage;
+  el.innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font-size:.72rem;color:var(--accent1);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px">🖼 背景圖片</div>
+      ${hasBg
+        ?`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem">
+            <span style="color:var(--accent4)">✓ 已儲存</span>
+            <button onclick="clearBg()" style="background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.3);color:#fca5a5;border-radius:7px;padding:3px 10px;cursor:pointer;font-size:.75rem">移除</button>
+          </div>`
+        :`<div style="font-size:.8rem;color:var(--text-muted)">尚未設定</div>`
+      }
+      <button class="s-btn" onclick="$('bg-file').click()" style="margin-top:7px">📁 ${hasBg?'更換':'選擇'}背景</button>
+    </div>
+    <div>
+      <div style="font-size:.72rem;color:var(--accent1);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px">🎵 音樂庫（${playlist.length} 首）</div>
+      ${playlist.length
+        ?`<div style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:3px">
+            ${playlist.map((t,i)=>`
+              <div style="display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;background:${i===curTrack?'rgba(96,165,250,.15)':'var(--glass)'};border:1px solid ${i===curTrack?'rgba(96,165,250,.3)':'var(--glass-border)'};font-size:.8rem">
+                <span style="color:${i===curTrack?'var(--accent3)':'var(--text-muted)'};">${i===curTrack?'♪':'○'}</span>
+                <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.name}</span>
+                ${t.size?`<span style="font-size:.68rem;color:var(--text-muted)">${(t.size/1024/1024).toFixed(1)}MB</span>`:''}
+                <button onclick="removeMusicTrack(${i})" style="background:none;border:none;color:rgba(255,80,80,.4);cursor:pointer;font-size:.78rem">✕</button>
+              </div>`).join('')}
+          </div>`
+        :`<div style="font-size:.8rem;color:var(--text-muted)">尚無音樂，上傳後自動儲存</div>`
+      }
+      <button class="s-btn" onclick="$('music-file').click()" style="margin-top:8px">＋ 新增音樂</button>
+      ${playlist.length?`<button onclick="clearAllMusic()" style="width:100%;margin-top:6px;background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.25);color:#fca5a5;border-radius:10px;padding:8px;cursor:pointer;font-size:.8rem">🗑 清空音樂庫</button>`:''}
+    </div>`;
+}
+
+async function removeMusicTrack(i){
+  playlist.splice(i,1);
+  if(curTrack>=playlist.length) curTrack=Math.max(0,playlist.length-1);
+  if(playlist.length) mLoad(); else { aud.src=''; $('m-title').textContent='尚未載入音樂'; }
+  await savePlaylistToDB();
+  renderPL(); renderMediaManager();
+}
+
+async function clearAllMusic(){
+  if(!confirm('確定清空所有音樂？'))return;
+  playlist=[]; curTrack=0; aud.src=''; $('m-title').textContent='尚未載入音樂';
+  await dbDel('playlist');
+  renderPL(); renderMediaManager();
+}
+
+// ╔══════════════════════════════════════╗
+// ║  BACKGROUND                          ║
+// ╚══════════════════════════════════════╝
+async function setBg(e){
+  const f=e.target.files[0]; if(!f)return;
+  $('bg-layer').style.backgroundImage=`url(${URL.createObjectURL(f)})`;
+  await dbPut('bg',f);
+  e.target.value='';
+  renderMediaManager();
+}
+async function clearBg(){
+  $('bg-layer').style.backgroundImage='';
+  await dbDel('bg');
+  renderMediaManager();
+}
+
+// restore bg opacity
+const savedOp=ld('bgOp',20);
+$('bg-opacity').value=savedOp;
+$('bg-layer').style.opacity=savedOp/100;
+
+// ╔══════════════════════════════════════╗
+// ║  NAV                                 ║
+// ╚══════════════════════════════════════╝
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    const tab=btn.dataset.tab;
+    $('tab-'+tab).classList.add('active');
+    onTabSwitch(tab);
+  });
+});
+function onTabSwitch(t){
+  if(t==='notes')    renderNotes();
+  if(t==='gallery')  renderGallery();
+  if(t==='calendar') renderCal();
+  if(t==='search')   renderRes();
+  if(t==='memo')     renderMemo();
+  if(t==='settings') { loadNS(); renderStats(); renderMediaManager(); }
+}
+
+// ╔══════════════════════════════════════╗
+// ║  NOTES                               ║
+// ╚══════════════════════════════════════╝
+const CATLABEL={general:'一般',vocab:'單字',grammar:'文法'};
+const TPLS={
+  nomen:`<h2>名詞卡</h2><p><strong>🇩🇪 Nomen:</strong> der/die/das _____ (__, ¨__)</p><p>🇨🇳 <em>中文：</em></p><p>📝 例句：</p>`,
+  verb:`<h2>動詞卡</h2><p><strong>🇩🇪 Verb:</strong> _____</p><p>Präsens: ich __ / du __st / er __t / wir __en</p><p>Perfekt: haben/sein + __</p><p>🇨🇳 <em>中文：</em></p><p>📝 例句：</p>`,
+  adj:`<h2>形容詞卡</h2><p><strong>🇩🇪 Adjektiv:</strong> _____</p><p>Komparativ: ___er | Superlativ: am ___sten</p><p>🇨🇳 <em>中文：</em></p><p>📝 例句：</p>`,
+  rule:`<h2>📐 文法規則</h2><p><strong>規則：</strong></p><p><strong>例外：</strong></p><p><strong>例子：</strong></p>`,
+  dialog:`<h2>💬 對話</h2><p><strong>A:</strong></p><p><strong>B:</strong></p><p>📝 重要句型：</p>`,
+};
+
+function renderNotes(){
+  const filter=$('note-filter').value;
+  const list=$('notes-list');
+  const shown=filter==='all'?notes:notes.filter(n=>n.cat===filter);
+  list.innerHTML=shown.length?shown.map(n=>`
+    <div class="note-item ${n.id===curNote?'active':''}" onclick="loadNote('${n.id}')">
+      <div class="note-item-title">${n.title||'無標題'}</div>
+      <div class="note-item-meta">
+        <span class="cat-chip cat-${n.cat}">${CATLABEL[n.cat]||n.cat}</span>
+        ${new Date(n.updated).toLocaleDateString('zh-TW')}
+      </div>
+    </div>`).join('')
+    :`<div style="font-size:.8rem;color:var(--text-muted);text-align:center;padding:20px">尚無筆記</div>`;
+}
+
+function loadNote(id){
+  saveNote();
+  const n=notes.find(x=>x.id===id); if(!n)return;
+  curNote=id;
+  $('note-title').value=n.title;
+  $('note-cat').value=n.cat;
+  $('editor-body').innerHTML=n.content||'';
+  renderTags(n.tags||[]);
+  renderNotes();
+  updateWC();
+}
+
+function saveNote(){
+  if(!curNote)return;
+  const n=notes.find(x=>x.id===curNote); if(!n)return;
+  n.title=$('note-title').value||'無標題';
+  n.cat=$('note-cat').value;
+  n.content=$('editor-body').innerHTML;
+  n.updated=Date.now();
+  ls('ds2_notes',notes);
+  $('save-status').textContent='已儲存 '+new Date().toLocaleTimeString('zh-TW');
+}
+
+function createNote(){
+  const n={id:uid(),title:$('mn-title').value||'新筆記',cat:$('mn-cat').value,content:'',tags:[],created:Date.now(),updated:Date.now()};
+  notes.unshift(n); ls('ds2_notes',notes);
+  closeModal('modal-note');
+  loadNote(n.id);
+  renderNotes();
+  // Switch to notes tab
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('[data-tab="notes"]').classList.add('active');
+  $('tab-notes').classList.add('active');
+}
+
+function deleteCurrentNote(){
+  if(!curNote)return;
+  if(!confirm('確定刪除這篇筆記？'))return;
+  notes=notes.filter(x=>x.id!==curNote); ls('ds2_notes',notes);
+  curNote=null;
+  $('note-title').value=''; $('editor-body').innerHTML=''; renderTags([]);
+  renderNotes();
+}
+
+function renderTags(tags){
+  $('tag-row').innerHTML=tags.map(t=>`<span class="note-tag" onclick="removeTag('${t}')">${t} ✕</span>`).join('');
+}
+function addTag(){
+  const t=prompt('輸入標籤：'); if(!t)return;
+  const n=notes.find(x=>x.id===curNote); if(!n)return;
+  n.tags=[...new Set([...(n.tags||[]),t.trim()])];
+  ls('ds2_notes',notes); renderTags(n.tags);
+}
+function removeTag(t){
+  const n=notes.find(x=>x.id===curNote); if(!n)return;
+  n.tags=(n.tags||[]).filter(x=>x!==t);
+  ls('ds2_notes',notes); renderTags(n.tags);
+}
+
+function cmd(c){ $('editor-body').focus(); document.execCommand(c,false,null); }
+function cmdBlock(tag){ $('editor-body').focus(); document.execCommand('formatBlock',false,tag); }
+function insertQuote(){ $('editor-body').focus(); document.execCommand('formatBlock',false,'blockquote'); }
+function tpl(k){ $('editor-body').focus(); document.execCommand('insertHTML',false,TPLS[k]||''); }
+
+function updateWC(){
+  const txt=$('editor-body').innerText||'';
+  $('word-count').textContent=txt.trim().length+' 字';
+}
+$('editor-body').addEventListener('input', updateWC);
+
+function exportNote(){
+  const n=notes.find(x=>x.id===curNote); if(!n){alert('請先選擇筆記');return;}
+  const md=`# ${n.title}\n\n類別：${CATLABEL[n.cat]}\n\n${n.content.replace(/<[^>]+>/g,'')}`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+  a.download=`${n.title}.md`; a.click();
+}
+
+// Auto-save every 20s
+setInterval(saveNote, 20000);
+$('note-title').addEventListener('change', saveNote);
+$('note-cat').addEventListener('change', saveNote);
+
+// ╔══════════════════════════════════════╗
+// ║  GALLERY                             ║
+// ╚══════════════════════════════════════╝
+function setGType(t,btn){
+  gTypeF=t;
+  document.querySelectorAll('[data-gtype]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery();
+}
+
+function renderTopicChips(){
+  const cont=$('topic-chips');
+  cont.innerHTML=[{val:'all',label:'全部'},...topics.map(t=>({val:t,label:t}))].map(t=>`
+    <button class="filter-chip ${gTopicF===t.val?'active':''}" onclick="setGTopic('${t.val}',this)">${t.label}</button>
+  `).join('');
+  // Update modal select
+  const sel=$('mg-topic');
+  if(sel) sel.innerHTML=topics.map(t=>`<option value="${t}">${t}</option>`).join('');
+}
+
+function setGTopic(t){ gTopicF=t; renderGallery(); }
+
+function renderGallery(){
+  renderTopicChips();
+  let items=gallery;
+  if(gTypeF!=='all') items=items.filter(i=>i.type===gTypeF);
+  if(gTopicF!=='all') items=items.filter(i=>i.topic===gTopicF);
+  const grid=$('gallery-grid');
+  grid.innerHTML=items.length?items.map(c=>`
+    <div class="g-card" onclick="editCard('${c.id}')">
+      <div class="rgb-tl"></div>
+      <div class="rgb-br"></div>
+      <div class="g-card-type">${c.type==='vocab'?'📖 單字':'📐 文法'}</div>
+      <div class="g-card-de">${c.de}</div>
+      <div class="g-card-zh">${c.zh}</div>
+      ${c.ex?`<div class="g-card-ex">${c.ex}</div>`:''}
+      <div class="g-card-topic">${c.topic||''}</div>
+      <button class="g-card-del" onclick="event.stopPropagation();delCard('${c.id}')">✕</button>
+    </div>`).join('')
+    :`<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px">尚無卡片，點擊「新增卡片」</div>`;
+
+  // Bind 3D tilt to each card
+  grid.querySelectorAll('.g-card').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width;
+      const y=(e.clientY-r.top)/r.height;
+      const rx=((y-.5)*-22).toFixed(2);
+      const ry=((x-.5)*22).toFixed(2);
+      card.style.transform=`perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(14px) scale(1.02)`;
+      card.style.setProperty('--mx',(x*100)+'%');
+      card.style.setProperty('--my',(y*100)+'%');
+    });
+    card.addEventListener('mouseleave',()=>{
+      card.style.transform='perspective(600px) rotateX(0deg) rotateY(0deg) translateZ(0) scale(1)';
+      card.style.transition='transform .45s cubic-bezier(.23,1,.32,1), box-shadow .12s ease, border-color .12s ease';
+      setTimeout(()=>{ card.style.transition='box-shadow .12s ease,border-color .12s ease'; },450);
+    });
+    card.addEventListener('mouseenter',()=>{
+      card.style.transition='box-shadow .12s ease,border-color .12s ease';
+    });
+  });
+}
+
+function openGalleryModal(){
+  $('mg-id').value=''; $('mg-de').value=''; $('mg-zh').value=''; $('mg-ex').value='';
+  $('mg-title').textContent='新增卡片';
+  renderTopicChips();
+  openModal('modal-gallery');
+}
+function editCard(id){
+  const c=gallery.find(x=>x.id===id); if(!c)return;
+  $('mg-id').value=id; $('mg-type').value=c.type;
+  $('mg-de').value=c.de; $('mg-zh').value=c.zh; $('mg-ex').value=c.ex||'';
+  $('mg-title').textContent='編輯卡片';
+  renderTopicChips();
+  $('mg-topic').value=c.topic||topics[0];
+  openModal('modal-gallery');
+}
+function saveCard(){
+  const id=$('mg-id').value;
+  const d={type:$('mg-type').value,de:$('mg-de').value,zh:$('mg-zh').value,ex:$('mg-ex').value,topic:$('mg-topic').value,updated:Date.now()};
+  if(id){ const i=gallery.findIndex(x=>x.id===id); if(i>=0) gallery[i]={...gallery[i],...d}; }
+  else gallery.unshift({id:uid(),...d,created:Date.now()});
+  ls('ds2_gallery',gallery); closeModal('modal-gallery'); renderGallery();
+}
+function delCard(id){
+  gallery=gallery.filter(x=>x.id!==id); ls('ds2_gallery',gallery); renderGallery();
+}
+function addTopic(){
+  const t=$('mt-name').value.trim(); if(!t)return;
+  if(!topics.includes(t)){ topics.push(t); ls('ds2_topics',topics); }
+  closeModal('modal-topic'); renderGallery();
+}
+
+// ╔══════════════════════════════════════╗
+// ║  CALENDAR                            ║
+// ╚══════════════════════════════════════╝
+function calMove(d){ calM+=d; if(calM>11){calM=0;calY++} if(calM<0){calM=11;calY--} renderCal(); }
+
+function renderCal(){
+  $('cal-title').textContent=`${calY} 年 ${calM+1} 月`;
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  const prev=new Date(calY,calM,0).getDate();
+  const today=new Date();
+  const grid=$('cal-grid'); grid.innerHTML='';
+  for(let i=first-1;i>=0;i--){
+    const c=document.createElement('div');
+    c.className='cal-cell other'; c.textContent=prev-i; grid.appendChild(c);
+  }
+  for(let d=1;d<=days;d++){
+    const key=`${calY}-${p2(calM+1)}-${p2(d)}`;
+    const c=document.createElement('div'); c.className='cal-cell';
+    if(today.getFullYear()===calY&&today.getMonth()===calM&&today.getDate()===d) c.classList.add('today');
+    if(calSel===key) c.classList.add('selected');
+    c.innerHTML=`${d}${(events[key]||[]).length?'<div class="cal-dot"></div>':''}`;
+    c.onclick=()=>{ calSel=key; renderCal(); showEvents(key); };
+    grid.appendChild(c);
+  }
+  if(calSel) showEvents(calSel);
+}
+
+function showEvents(key){
+  const [y,m,d]=key.split('-');
+  $('ep-date').textContent=`${y}/${m}/${d} 的事件`;
+  const evs=events[key]||[];
+  $('events-list').innerHTML=evs.length?evs.map((e,i)=>`
+    <div class="ev-item ev-type-${e.type}">
+      <div>${e.title}</div>
+      <div class="ev-time">${e.time?e.time+' · ':''}{${e.type}}</div>
+      <button class="ev-del" onclick="delEvent('${key}',${i})">✕</button>
+    </div>`).join('')
+    :`<div style="font-size:.8rem;color:var(--text-muted)">這天沒有事件</div>`;
+}
+
+function saveEvent(){
+  const key=calSel||todayKey();
+  if(!events[key])events[key]=[];
+  events[key].push({title:$('me-title').value||'事件',time:$('me-time').value,type:$('me-type').value});
+  ls('ds2_events',events); closeModal('modal-event'); renderCal();
+}
+function delEvent(key,i){ events[key].splice(i,1); ls('ds2_events',events); renderCal(); }
+
+// ╔══════════════════════════════════════╗
+// ║  SEARCH                              ║
+// ╚══════════════════════════════════════╝
+function doSearch(){
+  const q=($('search-q').value||'').trim().toLowerCase();
+  if(!q){ $('search-results').innerHTML=''; return; }
+  const res=[
+    ...notes.filter(n=>n.title.toLowerCase().includes(q)||(n.content||'').toLowerCase().includes(q))
+      .map(n=>({_t:'note',...n})),
+    ...gallery.filter(c=>c.de.toLowerCase().includes(q)||c.zh.includes(q))
+      .map(c=>({_t:'card',...c})),
+  ];
+  $('search-results').innerHTML=res.length?res.map(r=>r._t==='note'?`
+    <div class="g-card" onclick="gotoNote('${r.id}')">
+      <div class="g-card-type">📝 筆記</div>
+      <div class="g-card-de">${r.title}</div>
+      <div class="g-card-zh">${CATLABEL[r.cat]||r.cat}</div>
+    </div>` : `
+    <div class="g-card">
+      <div class="g-card-type">${r.type==='vocab'?'📖 單字':'📐 文法'}</div>
+      <div class="g-card-de">${r.de}</div>
+      <div class="g-card-zh">${r.zh}</div>
+      ${r.ex?`<div class="g-card-ex">${r.ex}</div>`:''}
+    </div>`).join('')
+    :`<div style="color:var(--text-muted);font-size:.85rem">沒有找到相關內容</div>`;
+}
+
+function gotoNote(id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('[data-tab="notes"]').classList.add('active');
+  $('tab-notes').classList.add('active');
+  loadNote(id); renderNotes();
+}
+
+function goGoogle(){ const q=$('search-q').value; if(q) window.open(`https://www.google.com/search?q=${encodeURIComponent(q+' Deutsch')}`, '_blank'); }
+function goDuden(){ const q=$('search-q').value; if(q) window.open(`https://www.duden.de/suchen/dudenonline/${encodeURIComponent(q)}`, '_blank'); }
+
+function renderRes(){
+  const cats={};
+  resources.forEach(r=>{ if(!cats[r.cat])cats[r.cat]=[]; cats[r.cat].push(r); });
+  $('res-cats').innerHTML=Object.entries(cats).map(([cat,items])=>`
+    <div class="res-cat">
+      <div class="res-cat-name">${cat} <span style="color:var(--text-muted)">${items.length}</span></div>
+      ${items.map((r,i)=>`
+        <a class="res-link" href="${r.url}" target="_blank">🔗 ${r.name}
+          <button class="res-del" onclick="event.preventDefault();event.stopPropagation();delRes('${cat}','${r.name}')">✕</button>
+        </a>`).join('')}
+    </div>`).join('');
+}
+
+function saveRes(){
+  resources.push({name:$('mr-name').value,url:$('mr-url').value,cat:$('mr-cat').value||'其他'});
+  ls('ds2_res',resources); closeModal('modal-res'); renderRes();
+}
+function delRes(cat,name){
+  resources=resources.filter(r=>!(r.cat===cat&&r.name===name)); ls('ds2_res',resources); renderRes();
+}
+
+// ╔══════════════════════════════════════╗
+// ║  MEMO / PROGRESS                     ║
+// ╚══════════════════════════════════════╝
+function renderMemo(){
+  $('memo-ta').value=ld('ds2_memo','');
+  renderGoals(); renderProgs(); renderWeek();
+}
+function saveMemo(){ ls('ds2_memo',$('memo-ta').value); }
+
+function renderGoals(){
+  $('goals-list').innerHTML=goals.map((g,i)=>`
+    <div class="goal-item">
+      <input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})">
+      <span class="goal-text ${g.done?'goal-done':''}">${g.text}</span>
+      <button class="goal-del" onclick="delGoal(${i})">✕</button>
+    </div>`).join('');
+}
+function addGoal(){ const t=$('goal-in').value.trim(); if(!t)return; goals.push({text:t,done:false}); ls('ds2_goals',goals); $('goal-in').value=''; renderGoals(); }
+function toggleGoal(i){ goals[i].done=!goals[i].done; ls('ds2_goals',goals); renderGoals(); }
+function delGoal(i){ goals.splice(i,1); ls('ds2_goals',goals); renderGoals(); }
+
+function renderProgs(){
+  $('prog-list').innerHTML=progs.map((p,i)=>`
+    <div class="prog-item">
+      <div class="prog-label">
+        <span>${p.name}</span>
+        <div style="display:flex;align-items:center;gap:5px">
+          <input type="number" class="prog-num" value="${p.val}" min="0" max="100" onchange="updProg(${i},this.value)">
+          <span style="font-size:.75rem;color:var(--text-muted)">%</span>
+          <button class="goal-del" onclick="delProg(${i})">✕</button>
+        </div>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" style="width:${p.val}%"></div></div>
+    </div>`).join('');
+}
+function addProg(){ const n=$('prog-name').value.trim(); if(!n)return; progs.push({name:n,val:parseInt($('prog-val').value)||0}); ls('ds2_progs',progs); $('prog-name').value=''; $('prog-val').value=''; renderProgs(); }
+function updProg(i,v){ progs[i].val=Math.min(100,Math.max(0,parseInt(v)||0)); ls('ds2_progs',progs); renderProgs(); }
+function delProg(i){ progs.splice(i,1); ls('ds2_progs',progs); renderProgs(); }
+
+function renderWeek(){
+  const days=['日','一','二','三','四','五','六'];
+  const today=new Date();
+  $('weekly-grid').innerHTML=days.map((d,i)=>{
+    const dt=new Date(today); dt.setDate(today.getDate()-today.getDay()+i);
+    const key=dt.toISOString().split('T')[0];
+    const done=weekLog[key];
+    return`<div class="week-day ${done?'done':''}" onclick="toggleDay('${key}')">
+      <div class="week-day-label">${d}</div>
+      <div class="week-day-mark">${done?'✓':'—'}</div>
+    </div>`;
+  }).join('');
+}
+function toggleDay(k){ weekLog[k]=!weekLog[k]; ls('ds2_week',weekLog); renderWeek(); }
+function logToday(){ weekLog[todayKey()]=true; ls('ds2_week',weekLog); }
+
+// ╔══════════════════════════════════════╗
+// ║  SETTINGS / NOTION                   ║
+// ╚══════════════════════════════════════╝
+function loadNS(){
+  $('s-token').value=notionS.token||'';
+  $('s-notes-db').value=notionS.notesDb||'';
+  $('s-vocab-db').value=notionS.vocabDb||'';
+}
+function saveNS(){
+  notionS={token:$('s-token').value,notesDb:$('s-notes-db').value,vocabDb:$('s-vocab-db').value};
+  ls('ds2_notion',notionS);
+}
+
+async function testNotion(){
+  const st=$('notion-status'); st.style.display='block'; st.className=''; st.textContent='測試中…';
+  try{
+    const r=await fetch('https://api.notion.com/v1/users/me',{headers:{'Authorization':'Bearer '+notionS.token,'Notion-Version':'2022-06-28'}});
+    if(r.ok){ const d=await r.json(); st.className='notion-status ok'; st.textContent=`✓ 連線成功！（${d.name||d.type}）`; }
+    else throw new Error('HTTP '+r.status);
+  }catch(e){ st.className='notion-status err'; st.textContent=`✗ ${e.message} — 請用 python -m http.server 8080 運行`; }
+}
+
+async function pushNoteToNotion(){
+  if(!notionS.token||!notionS.notesDb){alert('請先到設定頁填入 Notion Token 和資料庫 ID');return;}
+  const n=notes.find(x=>x.id===curNote); if(!n){alert('請先選擇筆記');return;}
+  try{
+    const content=n.content.replace(/<[^>]+>/g,'').slice(0,2000);
+    const r=await fetch('https://api.notion.com/v1/pages',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+notionS.token,'Notion-Version':'2022-06-28','Content-Type':'application/json'},
+      body:JSON.stringify({parent:{database_id:notionS.notesDb},properties:{Name:{title:[{text:{content:n.title}}]}},children:[{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content:content}}]}}]})
+    });
+    if(r.ok) alert('✓ 已同步到 Notion！'); else throw new Error('HTTP '+r.status);
+  }catch(e){alert('同步失敗：'+e.message);}
+}
+
+async function syncAll(){
+  if(!notionS.token||!notionS.notesDb){alert('請先填入 Notion 設定');return;}
+  let ok=0,fail=0;
+  for(const n of notes){
+    try{
+      const content=n.content.replace(/<[^>]+>/g,'').slice(0,2000);
+      const r=await fetch('https://api.notion.com/v1/pages',{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+notionS.token,'Notion-Version':'2022-06-28','Content-Type':'application/json'},
+        body:JSON.stringify({parent:{database_id:notionS.notesDb},properties:{Name:{title:[{text:{content:n.title}}]}},children:content?[{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content}}]}}]:[]})
+      });
+      if(r.ok)ok++;else fail++;
+    }catch{fail++;}
+  }
+  alert(`同步完成！成功 ${ok} 篇，失敗 ${fail} 篇`);
+}
+
+function renderStats(){
+  $('stat-grid').innerHTML=[
+    {label:'筆記',val:notes.length,color:'var(--accent1)'},
+    {label:'單字卡',val:gallery.filter(x=>x.type==='vocab').length,color:'var(--accent3)'},
+    {label:'文法卡',val:gallery.filter(x=>x.type==='grammar').length,color:'var(--accent2)'},
+    {label:'完成目標',val:goals.filter(x=>x.done).length,color:'var(--accent4)'},
+  ].map(s=>`
+    <div class="stat-box">
+      <div class="stat-num" style="color:${s.color}">${s.val}</div>
+      <div class="stat-lbl">${s.label}</div>
+    </div>`).join('');
+}
+
+// ╔══════════════════════════════════════╗
+// ║  MODALS                              ║
+// ╚══════════════════════════════════════╝
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('show'); });
+});
+
+// ╔══════════════════════════════════════╗
+// ║  FAB                                 ║
+// ╚══════════════════════════════════════╝
+function fabClick(){
+  const active=document.querySelector('.tab.active').id;
+  if(active==='tab-gallery'){ openGalleryModal(); return; }
+  if(active==='tab-calendar'){ openModal('modal-event'); return; }
+  $('mn-title').value=''; openModal('modal-note');
+}
+
+// ╔══════════════════════════════════════╗
+// ║  INIT                                ║
+// ╚══════════════════════════════════════╝
+renderNotes();
+renderCal();
+// 啟動 IndexedDB 並自動載入儲存的媒體
+openDB().then(()=>loadStoredMedia()).catch(e=>console.warn('IndexedDB 初始化失敗:',e));
+
+// Load welcome note if first visit
+if(!notes.length){
+  const welcome={
+    id:uid(),
+    title:'歡迎使用 DeutschStudio 🇩🇪',
+    cat:'general',
+    content:`<h2>歡迎！Willkommen!</h2>
+<p>這是你的德文學習工作室。以下是快速上手指南：</p>
+<p>📝 <strong>筆記</strong>：使用工具列插入德文筆記模板（名詞卡、動詞卡…）</p>
+<p>📚 <strong>圖庫</strong>：以卡片方式整理單字與文法，支援中文</p>
+<p>🍅 <strong>番茄鐘</strong>：右上角，25分鐘專注→5分鐘休息</p>
+<p>🎵 <strong>音樂</strong>：底部上傳你喜歡的學習音樂</p>
+<p>🖼 <strong>背景</strong>：點擊頂部中央按鈕上傳背景圖片</p>
+<p>☁ <strong>Notion</strong>：在設定頁填入 Token 後即可同步</p>`,
+    tags:['指南','入門'],
+    created:Date.now(),
+    updated:Date.now()
+  };
+  notes.push(welcome); ls('ds2_notes',notes);
+  loadNote(welcome.id);
+} else if(notes.length>0){
+  loadNote(notes[0].id);
+}
+</script>
+</body>
+</html>
